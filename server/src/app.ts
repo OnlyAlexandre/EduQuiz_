@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import { authRouter } from './routes/auth.routes';
 import { errorHandler } from './middleware/error-handler';
 
 export function createApp(): express.Express {
@@ -10,6 +11,8 @@ export function createApp(): express.Express {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use(errorHandler);
   return app;
