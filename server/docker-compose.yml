@@ -1,0 +1,19 @@
+# Infra de desenvolvimento/teste da API EduQuiz.
+#
+# O emulador do Firestore é um processo JVM que não consegue subir neste host
+# Windows (AF_UNIX loopback quebrado => java.nio Selector falha com EINVAL),
+# então ele roda num container Linux. Os emuladores de Auth/Storage (Node/stdio)
+# rodam nativos via `firebase emulators:exec` — ver scripts/test.mjs.
+services:
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    container_name: eduquiz-firestore-emulator
+    command: gcloud emulators firestore start --host-port=0.0.0.0:8080
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080 || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+      start_period: 5s
