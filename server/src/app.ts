@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import { errorHandler } from './middleware/error-handler';
 
 export function createApp(): express.Express {
   const app = express();
@@ -10,5 +11,6 @@ export function createApp(): express.Express {
     res.json({ ok: true });
   });
 
+  app.use(errorHandler);
   return app;
 }
