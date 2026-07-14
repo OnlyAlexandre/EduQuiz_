@@ -33,13 +33,18 @@ class ApiClient {
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
 
   static dynamic _decode(http.Response res) {
-    final body = res.body.isEmpty ? null : jsonDecode(res.body);
+    dynamic body;
+    try {
+      body = res.body.isEmpty ? null : jsonDecode(res.body);
+    } on FormatException {
+      body = null;
+    }
     if (res.statusCode >= 200 && res.statusCode < 300) return body;
     if (body is Map<String, dynamic>) {
       throw ApiException(
         res.statusCode,
-        body['code'] as String? ?? 'unknown',
-        body['message'] as String? ?? 'Erro desconhecido',
+        body['code']?.toString() ?? 'unknown',
+        body['message']?.toString() ?? 'Erro desconhecido',
       );
     }
     throw ApiException(res.statusCode, 'unknown', 'Erro desconhecido');
