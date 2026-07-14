@@ -48,7 +48,8 @@ class CodigoVerificacaoScreen extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.pushNamed(context, '/nova-senha');
+                  final args = ModalRoute.of(context)?.settings.arguments;
+                  Navigator.pushNamed(context, '/nova-senha', arguments: args);
                 },
                 child: Text(
                   'Cadastrar nova senha',

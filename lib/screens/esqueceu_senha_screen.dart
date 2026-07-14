@@ -63,10 +63,18 @@ class EsqueceuSenhaScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              onPressed: () async{
-                final success = await PasswordResetService.sendResetCode(emailController.text.trim());
-                if(success){Navigator.pushNamed(context, '/confirmacao-email');}
-    },
+              onPressed: () async {
+                final email = emailController.text.trim();
+                final success = await PasswordResetService.sendResetCode(email);
+                if (!context.mounted) return;
+                if (success) {
+                  Navigator.pushNamed(context, '/confirmacao-email', arguments: email);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('E-mail não encontrado. Verifique e tente novamente.')),
+                  );
+                }
+              },
               child: Text(
                 'Enviar',
                 style: GoogleFonts.poppins(
