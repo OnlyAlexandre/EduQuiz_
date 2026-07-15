@@ -10,6 +10,9 @@ class PasswordResetService {
     } on ApiException catch (e) {
       debugPrint('Erro ao enviar código: ${e.message}');
       return false;
+    } catch (e) {
+      debugPrint('Erro de rede ao enviar código: $e');
+      return false;
     }
   }
 
@@ -18,9 +21,13 @@ class PasswordResetService {
     try {
       final body = await ApiClient.post('/auth/password-reset/verify',
           body: {'email': email, 'code': code}, auth: false);
-      return body['resetToken'] as String?;
+      final token = body is Map<String, dynamic> ? body['resetToken'] : null;
+      return token is String ? token : null;
     } on ApiException catch (e) {
       debugPrint('Erro ao verificar código: ${e.message}');
+      return null;
+    } catch (e) {
+      debugPrint('Erro de rede ao verificar código: $e');
       return null;
     }
   }
@@ -37,6 +44,9 @@ class PasswordResetService {
       return true;
     } on ApiException catch (e) {
       debugPrint('Erro ao confirmar nova senha: ${e.message}');
+      return false;
+    } catch (e) {
+      debugPrint('Erro de rede ao confirmar nova senha: $e');
       return false;
     }
   }
